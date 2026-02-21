@@ -1,0 +1,102 @@
+@model List<Book>
+@{
+    ViewData["Title"] = "Book Catalog";
+
+    int totalBooks = Model.Count;
+    int availableBooks = Model.Count(b => !b.IsBorrowed);
+    int borrowedBooks = Model.Count(b => b.IsBorrowed);
+}
+
+<div class="page-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">Book Catalog</h1>
+        <p class="page-subtitle">Browse and manage your book borrowings</p>
+    </div>
+
+    <!-- Alert / Notification -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-@TempData["MessageType"]">
+            <span class="alert-icon">
+                @if (TempData["MessageType"]?.ToString() == "success") { <text>&#10003;</text> }
+                else { <text>&#9888;</text> }
+            </span>
+            @TempData["Message"]
+        </div>
+    }
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-number">@totalBooks</div>
+            <div class="stat-label">Total Books</div>
+        </div>
+        <div class="stat-card stat-available">
+            <div class="stat-number">@availableBooks</div>
+            <div class="stat-label">Available</div>
+        </div>
+        <div class="stat-card stat-borrowed">
+            <div class="stat-number">@borrowedBooks</div>
+            <div class="stat-label">Borrowed</div>
+        </div>
+    </div>
+
+    <!-- Books Table -->
+    <div class="table-wrapper">
+        <table class="books-table">
+            <thead>
+                <tr>
+                    <th class="col-id">#</th>
+                    <th class="col-title">Title</th>
+                    <th class="col-author">Author</th>
+                    <th class="col-status">Status</th>
+                    <th class="col-action">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var book in Model)
+                {
+                    <tr class="@(book.IsBorrowed ? "row-borrowed" : "row-available")">
+                        <td class="col-id">@book.Id</td>
+                        <td class="col-title">
+                            <span class="book-title">@book.Title</span>
+                        </td>
+                        <td class="col-author">@book.Author</td>
+                        <td class="col-status">
+                            <span class="status-badge @(book.IsBorrowed ? "status-borrowed" : "status-available")">
+                                @(book.IsBorrowed ? "Borrowed" : "Available")
+                            </span>
+                        </td>
+                        <td class="col-action">
+                            @if (!book.IsBorrowed)
+                            {
+                                <form method="post" asp-action="Borrow" asp-controller="Books" asp-route-id="@book.Id" style="display:inline;">
+                                    <button type="submit" class="btn btn-borrow">Borrow</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form method="post" asp-action="Return" asp-controller="Books" asp-route-id="@book.Id" style="display:inline;">
+                                    <button type="submit" class="btn btn-return">Return</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <span class="legend-item">
+            <span class="legend-dot dot-available"></span> Available &mdash; Book can be borrowed
+        </span>
+        <span class="legend-item">
+            <span class="legend-dot dot-borrowed"></span> Borrowed &mdash; Book is currently on loan
+        </span>
+    </div>
+
+</div>
